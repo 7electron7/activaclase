@@ -19,6 +19,15 @@ const formularioInicial = {
   nueva_unidad: "",
 };
 
+const nuevaPreguntaMismaUnidad = (
+  asignaturaId,
+  unidadId
+) => ({
+  ...formularioInicial,
+  asignatura_id: String(asignaturaId),
+  unidad_id: String(unidadId),
+});
+
 function BancoPreguntas() {
   const [preguntas, setPreguntas] = useState([]);
   const [asignaturas, setAsignaturas] = useState([]);
@@ -201,11 +210,41 @@ function BancoPreguntas() {
       return;
     }
 
-    setFormulario(formularioInicial);
-    setPreguntaEditando(null);
-    setMostrarFormulario(false);
-
     await cargarPreguntas();
+
+    if (preguntaEditando) {
+      setFormulario(formularioInicial);
+      setPreguntaEditando(null);
+      setMostrarFormulario(false);
+      return;
+    }
+
+    const resultado = await Swal.fire({
+      title: "Pregunta guardada",
+      text: "Desea agregar otra pregunta a la misma asignatura y unidad?",
+      icon: "success",
+      showCancelButton: true,
+      confirmButtonText: "Si, agregar otra",
+      cancelButtonText: "No, volver",
+      confirmButtonColor: "#2563eb",
+      cancelButtonColor: "#4b5563",
+    });
+
+    setPreguntaEditando(null);
+
+    if (resultado.isConfirmed) {
+      setFormulario(
+        nuevaPreguntaMismaUnidad(
+          formulario.asignatura_id,
+          unidadId
+        )
+      );
+      setMostrarFormulario(true);
+      return;
+    }
+
+    setFormulario(formularioInicial);
+    setMostrarFormulario(false);
   }
 
   function prepararNuevaPregunta() {
